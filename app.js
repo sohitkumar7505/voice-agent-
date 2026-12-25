@@ -17,8 +17,8 @@ function cancel(){generation++;stopVoice();stopInput();window.speechSynthesis?.c
 function add(who,text){
   history.push({who,text});const p=document.createElement('p');p.textContent=who+' · '+text;el('history').append(p);
 }
-async function api(path){
-  const r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:el('scenario').value,history})});
+async function api(path,turns=history){
+  const r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:el('scenario').value,history:turns})});
   const data=await r.json();if(!r.ok)throw Error(data.error);return data;
 }
 function pause(message){cancel();state('paused',message);}
@@ -188,14 +188,14 @@ function browserVoice(text,stamp){
 }
 async function submit(text){
   if(phase!=='listening'||!text.trim())return;
-  stopInput();el('caption').textContent='';state('thinking','Margaret is thinking');add('Student',text.trim());const stamp=++generation;
-  try{const answer=await api('turn');if(stamp!==generation)return;
+  stopInput();el('caption').textContent='';state('thinking','Margaret is thinking');const stamp=++generation;
+  try{const answer=await api('turn',[...history,{who:'Student',text:text.trim()}]);if(stamp!==generation)return;
     if(answer.action!=='reply'){
-      // Keep support requests visible to the student but out of future model calls and assessment.
-      history.pop();
+
       pause(answer.text);
       return;
     }
+    add('Student',text.trim());
     lastMargaret=answer.text;add('Margaret',answer.text);speak(answer.text,stamp);
   }catch(e){if(stamp===generation)pause(e.message);}
 }

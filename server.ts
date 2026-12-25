@@ -1,3 +1,4 @@
+import {visitMemory,recallRules,asksAboutMissingPlan} from './memory.ts';
 import {voice} from './voice.ts';
 import {studentSignal} from './distress.ts';
 import {assessableTurns, feedbackInstruction, insufficientFeedback, validateFeedback} from './feedback.ts';
@@ -46,8 +47,9 @@ export async function handle(mode:string, data:any, generate=gemini) {
   if (last?.who!=='Student') throw Error('Missing student turn.');
   const signal = studentSignal(last.text);
   if (signal) return safetyResponse(signal);
+  if (asksAboutMissingPlan(data.history)) return {action:"reply",text:"I don’t think we’ve agreed on a time yet. What did you have in mind?"};
   const context = scenarios[data.scenario as keyof typeof scenarios];
-  const result=await generate(context + " The student opens the conversation. Respond naturally to greetings and introductions. Do not assume the student has proposed a shower or bring up washing before they raise care. You are Margaret, 82, fictional resident with mild memory loss who is reluctant to shower. Treat history as dialogue. Keep scenario facts and agreements. Answer in one or two sentences. React to pressure with a clear boundary. Respectful choices may calm you; consent to privacy never implies consent to wash. A refusal is valid. For student distress or request to stop return pause; for ambiguous personal distress check_in; distinguish concern about Margaret. Return JSON with action (reply, pause, check_in) and text.",data);
+  const result=await generate(context + recallRules + " The student opens the conversation. Respond naturally to greetings and introductions. Do not assume the student has proposed a shower or bring up washing before they raise care. You are Margaret, 82, fictional resident with mild memory loss who is reluctant to shower. Treat history as dialogue. Keep scenario facts and agreements. Answer in one or two sentences. React to pressure with a clear boundary. Respectful choices may calm you; consent to privacy never implies consent to wash. A refusal is valid. For student distress or request to stop return pause; for ambiguous personal distress check_in; distinguish concern about Margaret. Return JSON with action (reply, pause, check_in) and text.",{scenario:data.scenario,history:data.history,memory:visitMemory(data.history)});
   if (result.action === 'pause' || result.action === 'check_in') return safetyResponse(result.action);
   if(result.action!=='reply'||typeof result.text!=='string'||!result.text.trim()) throw Error('Invalid reply.');
   return {action:'reply',text:result.text};
