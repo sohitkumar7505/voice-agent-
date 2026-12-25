@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice with Margaret</title><style>
+body{max-width:44rem;margin:5vh auto;padding:1.6rem;background:#f7f4ed;color:#183e36;font:17px/1.55 system-ui}h1{font:3rem Georgia;margin-bottom:.4rem}button,select,input{font:inherit;padding:.6rem .9rem;margin:.25rem;border-radius:.5rem;border:1px solid #82968b}button{background:#174e40;color:white;cursor:pointer}button:disabled{opacity:.5}section{background:white;padding:1rem;border-radius:1rem;margin:1rem 0}#status{font-weight:600}#history:empty{display:none}.evidence{font-size:.9rem;color:#476155;margin:.2rem 0 .6rem 1rem}
+</style><main><h1>Practice with Margaret</h1><p>A fictional resident, aged 82. Use invented details. Your browser’s speech service processes voice and Gemini processes the conversation.</p>
+<label>Scenario <select id="scenario"><option value="tea">Tea first</option><option value="privacy">Privacy</option></select></label>
+<p>You’re visiting Margaret to offer help with her morning shower. Start by introducing yourself.</p>
+<button id="start">Start conversation</button><p role="status" id="status">Ready</p><section id="history"></section><p id="caption" aria-live="polite"></p>
+<form id="fallback" hidden><label>Type a message (or use voice) <input id="words" maxlength="2000" placeholder="Type here if voice is unavailable"></label><button>Send</button></form>
+<button id="play" hidden>Play Margaret's reply</button><button id="pause" hidden>Pause</button><button id="resume" hidden>Continue</button><button id="end" hidden>End session</button><button id="retry" hidden>Retry scenario</button></main><script type="module" src="/app.js"></script></html>

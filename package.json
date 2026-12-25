@@ -1,0 +1,1 @@
+{"name":"margaret-baseline","private":true,"type":"module","scripts":{"start":"node --env-file-if-exists=.env server.ts","test":"node --test *.test.ts"}}
