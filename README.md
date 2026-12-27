@@ -1,8 +1,12 @@
 # Margaret
 
+[**Download the demo video (MP4, 2:38)**](https://github.com/sohitkumar7505/voice-agent-/raw/refs/heads/main/Margaret-Demo.mp4) · [**Listen to Margaret**](Margaret-sample.wav) · [**Read the one-page design note**](Margaret-Design-Note.pdf)
+
+The screen recording is silent. The separate voice sample demonstrates Margaret’s spoken delivery.
+
 Margaret is a local voice-practice prototype for care students. A student visits Margaret, a fictional 82-year-old resident with mild memory loss, to offer help with her morning shower. Two scenarios are built in. In **Tea first**, she has just received tea and prefers to finish it before washing. In **Privacy**, her door is open and people are walking past, so she wants privacy before discussing personal care. Respecting her choice, including a refusal, is a valid outcome.
 
-[One-page design note](Margaret-Design-Note.pdf) · [Voice sample](Margaret-sample.wav) · [Manual test cases](EVALS.md)
+[Manual test cases](EVALS.md)
 
 Use fictional details only. Your browser’s speech service processes microphone audio, and Gemini processes the dialogue.
 
