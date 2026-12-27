@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: margaret-care-simulator
+    runtime: node
+    plan: free
+    buildCommand: npm test
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "26.8.2"
+      - key: GEMINI_API_KEY
+        sync: false

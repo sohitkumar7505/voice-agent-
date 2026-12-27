@@ -55,6 +55,9 @@ export async function handle(mode:string, data:any, generate=gemini) {
   return {action:'reply',text:result.text};
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
+  const port=Number(process.env.PORT || 4173);
+  const host=process.env.RENDER==='true'?'0.0.0.0':'127.0.0.1';
+  let windowStart=Date.now(), calls=0;
   http.createServer(async(req,res)=>{
     try {
       if(req.method==='GET' && ['/', '/app.js'].includes(req.url!)){
@@ -63,6 +66,15 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
         res.end(await readFile(new URL(script?'./app.js':'./index.html',import.meta.url))); return;
       }
       if(req.method!=='POST'||!['/turn','/feedback','/voice'].includes(req.url!)||req.headers['content-type']!=='application/json'){res.writeHead(404).end();return;}
+      // Bound total upstream traffic on the public demo.
+      if(process.env.RENDER==='true'){
+        if(Date.now()-windowStart>=60000){windowStart=Date.now();calls=0;}
+        if(++calls>60){
+          res.writeHead(429,{'Content-Type':'application/json','Retry-After':'60'});
+          res.end(JSON.stringify({error:'Demo busy. Please retry in a minute.'}));
+          return;
+        }
+      }
       let raw=''; for await(const chunk of req){raw+=chunk;if(raw.length>100000)throw Error('Session too long.');}
       if(req.url==='/voice'){
         const controller=new AbortController();
@@ -82,5 +94,5 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
       }
       res.setHeader('Content-Type','application/json');res.end(JSON.stringify(await handle(req.url!.slice(1),JSON.parse(raw))));
     } catch(e){if(res.headersSent){res.destroy();return;}res.writeHead(400).end(JSON.stringify({error:e instanceof Error?e.message:'Request failed'}));}
-  }).listen(4173,'127.0.0.1',()=>console.log('Margaret: http://127.0.0.1:4173'));
+  }).listen(port,host,()=>console.log(`Margaret: http://${host}:${port}`));
 }
